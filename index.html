@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPK Otomotif — Metode SAW</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:       #0a0c0f;
+            --panel:    #111418;
+            --card:     #161b22;
+            --card2:    #1c2230;
+            --red:      #e8001e;
+            --red2:     #ff2d47;
+            --gold:     #f5a623;
+            --border:   #252d3a;
+            --glow-r:   rgba(232,0,30,0.3);
+            --bright:   #f0f4ff;
+            --mid:      #8a9bb5;
+            --dim:      #4a5568;
+            --green:    #00e676;
+            --blue:     #4aa8e8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg);
+            color: var(--bright);
+            min-height: 100vh;
+        }
+        /* Grid background */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 80% 40% at 50% 0%, rgba(232,0,30,0.10) 0%, transparent 60%),
+                repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(232,0,30,0.04) 79px, rgba(232,0,30,0.04) 80px),
+                repeating-linear-gradient(0deg,  transparent, transparent 79px, rgba(232,0,30,0.04) 79px, rgba(232,0,30,0.04) 80px);
+        }
+
+        /* ──────── HEADER ──────── */
+        .header {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, #0c0e12 0%, #1a0407 55%, #0c0e12 100%);
+            border-bottom: 2px solid var(--red);
+            box-shadow: 0 4px 50px rgba(232,0,30,0.22);
+        }
+        .header::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent 0%, var(--red) 30%, var(--gold) 50%, var(--red) 70%, transparent 100%);
+        }
+        /* Decorative circles */
+        .hd-ring { position: absolute; border-radius: 50%; border: 1px solid; pointer-events: none; }
+        .hd-ring-1 { width: 280px; height: 280px; right: -60px; top: -100px; border-color: rgba(232,0,30,0.12); }
+        .hd-ring-2 { width: 200px; height: 200px; right: -20px; top: -60px; border-color: rgba(232,0,30,0.08); }
+        .hd-ring-3 { width: 120px; height: 120px; right: 20px; top: -20px; border-color: rgba(245,166,35,0.1); }
+
+        .header-inner {
+            max-width: 1100px; margin: 0 auto;
+            padding: 24px 28px 20px;
+            display: flex; align-items: center; gap: 20px;
+            position: relative; z-index: 1;
+        }
+        .h-icon {
+            font-size: 52px; line-height: 1;
+            filter: drop-shadow(0 0 14px var(--red));
+            animation: icon-pulse 3s ease-in-out infinite;
+        }
+        @keyframes icon-pulse {
+            0%,100% { filter: drop-shadow(0 0 10px var(--red)); }
+            50%      { filter: drop-shadow(0 0 24px var(--red2)) brightness(1.2); }
+        }
+        .h-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 22px; font-weight: 900;
+            letter-spacing: 4px; color: var(--bright);
+            text-transform: uppercase; line-height: 1.1;
+        }
+        .h-title .red { color: var(--red); }
+        .h-sub { font-size: 13px; color: var(--mid); margin-top: 5px; letter-spacing: 1px; font-weight: 500; }
+        .h-sub b { color: var(--gold); }
+        .h-badge {
+            margin-left: auto; text-align: right;
+            font-family: 'Orbitron', monospace;
+            font-size: 9px; letter-spacing: 2px;
+            color: var(--dim); text-transform: uppercase; line-height: 2;
+        }
+        .h-badge b { color: var(--mid); }
+
+        /* ──────── MAIN ──────── */
+        .wrap {
+            max-width: 1100px; margin: 0 auto;
+            padding: 26px 20px 70px;
+            position: relative; z-index: 1;
+        }
+
+        /* ──────── ALERTS ──────── */
+        #libStatusBox {
+            display: none;
+            background: linear-gradient(135deg, #1a0c00, #251000);
+            border: 1px solid var(--gold); border-left: 4px solid var(--gold);
+            color: var(--gold); padding: 12px 16px; border-radius: 4px;
+            margin-bottom: 18px; font-size: 14px;
+        }
+        #statusBar {
+            min-height: 22px; margin-top: 8px;
+            font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 1.5px;
+            color: var(--mid);
+        }
+
+        /* ──────── TOOLBAR ──────── */
+        .toolbar-box {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-top: 2px solid rgba(232,0,30,0.4);
+            border-radius: 6px; padding: 18px 20px; margin-bottom: 8px;
+        }
+        .toolbar-label {
+            font-family: 'Orbitron', monospace; font-size: 9px;
+            letter-spacing: 3px; color: var(--dim); text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        #dynamicTools {
+            display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+            padding-top: 14px; margin-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ──────── BUTTONS ──────── */
+        button, .btn-upload {
+            font-family: 'Rajdhani', sans-serif; font-weight: 700;
+            font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase;
+            padding: 9px 16px; border-radius: 3px; cursor: pointer;
+            border: 1px solid var(--border); background: var(--card2); color: var(--mid);
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: all 0.18s; position: relative; overflow: hidden;
+        }
+        button::after, .btn-upload::after {
+            content: ''; position: absolute;
+            left: -100%; top: 0; bottom: 0; width: 60%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+            transition: left 0.5s;
+        }
+        button:hover::after, .btn-upload:hover::after { left: 150%; }
+        button:hover, .btn-upload:hover { border-color: var(--red); color: var(--bright); box-shadow: 0 0 14px var(--glow-r); }
+
+        .btn-dl  { border-color: var(--border); color: var(--mid); }
+        .btn-ul  { border-color: #1a3a5a; background: #0d1e30; color: var(--blue); }
+        .btn-ul:hover { border-color: var(--blue); box-shadow: 0 0 14px rgba(74,168,232,0.3); }
+        .btn-man { border-color: #3a1a5a; background: #1a0d30; color: #a07de0; }
+        .btn-man:hover { border-color: #a07de0; box-shadow: 0 0 14px rgba(160,125,224,0.3); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #900010, var(--red));
+            border-color: var(--red); color: #fff; font-weight: 700;
+            box-shadow: 0 2px 18px rgba(232,0,30,0.35);
+        }
+        .btn-primary:hover { background: linear-gradient(135deg, #b00015, var(--red2)); box-shadow: 0 4px 28px rgba(232,0,30,0.55); }
+        .btn-primary:disabled { background: #1a1a1a; border-color: #2a2a2a; color: var(--dim); box-shadow: none; cursor: not-allowed; }
+
+        .btn-add-k { border-color: #1a3a1a; background: #0a1a0a; color: var(--green); }
+        .btn-add-k:hover { border-color: var(--green); box-shadow: 0 0 14px rgba(0,230,118,0.3); }
+        .btn-add-a { border-color: #3a2a00; background: #1e1500; color: var(--gold); }
+        .btn-add-a:hover { border-color: var(--gold); box-shadow: 0 0 14px rgba(245,166,35,0.3); }
+        .btn-rst  { border-color: #3a0a0a; background: #180505; color: #ff6b6b; }
+        .btn-rst:hover { border-color: #ff6b6b; box-shadow: 0 0 14px rgba(255,107,107,0.3); }
+
+        /* ──────── LOADING BAR ──────── */
+        #loadingBarContainer {
+            display: none; margin: 20px 0;
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 6px; padding: 16px 20px;
+        }
+        .loading-lbl {
+            font-family: 'Orbitron', monospace; font-size: 10px;
+            letter-spacing: 3px; color: var(--red); text-align: center;
+            margin-bottom: 10px; animation: blink 0.9s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0.3; } }
+        .prog-track {
+            background: #050708; border: 1px solid var(--border);
+            border-radius: 2px; height: 6px; overflow: hidden;
+        }
+        .progress-bar {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, var(--red), var(--gold), var(--red));
+            background-size: 200% 100%;
+            animation: grad-move 1.5s linear infinite;
+            transition: width 1s linear;
+        }
+        @keyframes grad-move { to { background-position: 200% 0; } }
+
+        /* ──────── TABLE ──────── */
+        #dataTableContainer { margin-top: 22px; }
+        .placeholder-text {
+            text-align: center; padding: 50px 20px; font-size: 15px;
+            color: var(--dim); background: var(--panel);
+            border: 1px dashed var(--border); border-radius: 6px;
+            line-height: 2;
+        }
+        .placeholder-text b { color: var(--gold); }
+        .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th {
+            background: linear-gradient(180deg, #130810, #0d060a);
+            color: var(--red); font-family: 'Orbitron', monospace;
+            font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+            padding: 13px 10px;
+            border-bottom: 2px solid var(--red); border-right: 1px solid var(--border);
+        }
+        th:last-child { border-right: none; }
+        td {
+            padding: 10px 10px; background: var(--card);
+            border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+            color: var(--bright); font-weight: 500; transition: background .12s;
+        }
+        td:last-child { border-right: none; }
+        tr:hover td { background: var(--card2); }
+        tr:last-child td { border-bottom: none; }
+
+        td[contenteditable="true"] { background: #0c1520; color: var(--blue); outline: none; cursor: text; }
+        td[contenteditable="true"]:focus { background: #091510; color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+        span[contenteditable="true"] { outline: none; cursor: text; }
+
+        select {
+            background: #0c1520; color: var(--blue);
+            border: 1px solid #1a3a5a; border-radius: 3px;
+            padding: 4px 8px; font-family: 'Rajdhani', sans-serif;
+            font-weight: 700; font-size: 12px; cursor: pointer;
+        }
+        select:focus { outline: none; border-color: var(--blue); }
+        select option { background: #0c1520; }
+
+        .th-content { display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-del {
+            cursor: pointer; color: var(--red); font-size: 10px; font-weight: 700;
+            background: rgba(232,0,30,0.1); border: 1px solid rgba(232,0,30,0.2);
+            padding: 2px 5px; border-radius: 2px; transition: all .15s;
+        }
+        .btn-del:hover { background: rgba(232,0,30,0.25); border-color: var(--red); }
+
+        /* ──────── RESULTS ──────── */
+        #resultContainer { margin-top: 30px; }
+        #resultContainer h2 {
+            font-family: 'Orbitron', monospace; font-size: 14px;
+            letter-spacing: 3px; color: var(--red); text-transform: uppercase;
+            padding-bottom: 14px; margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+        }
+        #resultContainer h2::before { content: '▶'; color: var(--gold); font-size: 11px; }
+
+        .step-card {
+            background: var(--panel); border: 1px solid var(--border);
+            border-left: 3px solid var(--red); border-radius: 0 5px 5px 0;
+            padding: 18px 20px; margin-bottom: 16px; position: relative; overflow: hidden;
+        }
+        .step-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, var(--red), transparent 60%);
+        }
+        .step-card h3 {
+            font-family: 'Orbitron', monospace; font-size: 10px;
+            letter-spacing: 2px; color: var(--gold); text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .step-card p { color: var(--mid); font-size: 14px; }
+        .step-card .tbl-wrap { margin-top: 4px; }
+        .step-card table th {
+            background: #0a0c10; color: var(--gold); font-size: 9px;
+            border-bottom-color: rgba(245,166,35,0.4);
+        }
+        .step-card table td { background: #08090c; }
+        .step-card table tr:hover td { background: #0d1015; }
+        .rank-gold td { background: linear-gradient(135deg, #0a1a08, #0d2010) !important; }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #2a3040; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--red); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="hd-ring hd-ring-1"></div>
+    <div class="hd-ring hd-ring-2"></div>
+    <div class="hd-ring hd-ring-3"></div>
+    <div class="header-inner">
+        <div class="h-icon">🏎️</div>
+        <div>
+            <div class="h-title">SPK <span class="red">OTOMOTIF</span></div>
+            <div class="h-sub">Sistem Pendukung Keputusan &nbsp;·&nbsp; <b>Metode SAW</b></div>
+            <div class="h-sub" style="margin-top:2px;">Pemilihan Kendaraan Terbaik — Simple Additive Weighting</div>
+        </div>
+        <div class="h-badge">
+            <div><b>Politeknik Negeri Indramayu</b></div>
+            <div>D4 Sistem Informasi Kota Cerdas</div>
+            <div style="margin-top:4px;">Sahid Triambudhi, S.T., M.M.S.I.</div>
+        </div>
+    </div>
+</div>
+
+<div class="wrap">
+    <div id="libStatusBox"></div>
+
+    <div class="toolbar-box">
+        <div class="toolbar-label">⚙ Panel Kontrol — Manajemen Data Kendaraan</div>
+        <div class="toolbar">
+            <button class="btn-dl" onclick="downloadTemplate()">⬇ Download Template</button>
+            <label class="btn-upload btn-ul">
+                ⬆ Upload Template (.xlsx)
+                <input type="file" id="fileUpload" accept=".xlsx,.xls" onchange="uploadTemplate(event)" style="display:none;">
+            </label>
+            <button class="btn-man" onclick="inputManual()">✎ Input Manual</button>
+        </div>
+        <div id="dynamicTools" style="display:none;">
+            <button id="btnHitung" onclick="processSAW()" class="btn-primary" disabled>🏁 Hitung Hasil SAW</button>
+            <button class="btn-add-k" onclick="tambahKriteria()">＋ Kriteria</button>
+            <button class="btn-add-a" onclick="tambahAlternatif()">＋ Alternatif</button>
+            <button class="btn-rst" onclick="resetData()">✖ Reset</button>
+        </div>
+    </div>
+    <div id="statusBar"></div>
+
+    <div id="loadingBarContainer">
+        <div class="loading-lbl">◈ MEMPROSES KALKULASI SAW ◈</div>
+        <div class="prog-track"><div id="progressBar" class="progress-bar"></div></div>
+    </div>
+
+    <div id="dataTableContainer">
+        <p class="placeholder-text">
+            🚗 &nbsp;Belum ada data kendaraan<br>
+            Klik <b>⬆ Upload Template</b> untuk upload Excel &nbsp;·&nbsp; atau <b>✎ Input Manual</b> untuk isi langsung
+        </p>
+    </div>
+    <div id="resultContainer"></div>
+</div>
+
+<script>
+var XLSX_LOADED = false;
+(function(){
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = function(){ XLSX_LOADED=true; document.getElementById('libStatusBox').style.display='none'; setStatus('▸ SISTEM SIAP · Library Excel berhasil dimuat','var(--green)'); };
+    s.onerror = function(){
+        var b=document.getElementById('libStatusBox');
+        b.style.display='block';
+        b.innerHTML='⚠ <b>Library Excel gagal dimuat.</b> Tidak ada koneksi atau CDN diblokir.<br>Gunakan tombol <b>✎ Input Manual</b> untuk tetap menggunakan aplikasi.';
+        setStatus('⚠ Library tidak tersedia. Gunakan Input Manual.','var(--gold)');
+    };
+    document.head.appendChild(s);
+})();
+
+function setStatus(m,c){ var e=document.getElementById('statusBar'); e.style.color=c||'var(--mid)'; e.innerHTML=m; }
+
+function formatNumber(n){
+    if(n===null||n===undefined||n==='') return '';
+    var p=parseFloat(n); if(isNaN(p)) return n;
+    return p.toLocaleString('id-ID',{maximumFractionDigits:3});
+}
+function unformatNumber(s){
+    if(s===null||s===undefined||s==='') return NaN;
+    s=s.toString().trim();
+    if(s.includes(',')){ s=s.replace(/\./g,'').replace(',','.'); }
+    else {
+        var d=(s.match(/\./g)||[]).length;
+        if(d>1) s=s.replace(/\./g,'');
+        else if(d===1){ var p=s.split('.'); if(p[1].length===3&&p[0]!=='0') s=s.replace(/\./g,''); }
+    }
+    return parseFloat(s);
+}
+function formatCell(c){
+    var t=c.innerText.trim(), u=unformatNumber(t);
+    if(!isNaN(u)&&t!=='') c.innerText=formatNumber(u);
+    validateData();
+}
+function validateData(){
+    var btn=document.getElementById('btnHitung'), tbl=document.getElementById('spkTable');
+    if(!tbl||tbl.rows.length<=3){ if(btn) btn.disabled=true; return; }
+    var ok=true;
+    for(var r=1;r<tbl.rows.length;r++){
+        if(r===2) continue;
+        var cols=tbl.rows[r].cells.length;
+        for(var c=1;c<cols-1;c++){
+            var tv=tbl.rows[r].cells[c].innerText.trim();
+            if(tv===''||isNaN(unformatNumber(tv))){ ok=false; break; }
+        }
+        if(!ok) break;
+    }
+    if(btn) btn.disabled=!ok;
+    if(ok&&tbl.rows.length>3) setStatus('▸ DATA LENGKAP · Klik tombol Hitung Hasil SAW','var(--green)');
+}
+document.addEventListener('input',function(e){ if(e.target.hasAttribute('contenteditable')) validateData(); });
+
+var tmpl=[
+    ['Alternatif','Tenaga (HP)','Mesin (cc)','Harga (Juta)','BBM (km/L)','Bobot (kg)'],
+    ['Bobot',0.3,0.2,0.25,0.15,0.1],
+    ['Tipe','benefit','benefit','cost','benefit','cost'],
+    ['Toyota GR86',228,2400,850,12,1270],
+    ['Honda Civic Type R',315,2000,1100,10,1380],
+    ['Mazda MX-5 Miata',181,2000,520,13,1015],
+    ['Subaru BRZ',228,2400,580,12,1270],
+    ['Mitsubishi Lancer Evo',291,2000,650,11,1400]
+];
+
+function downloadTemplate(){
+    if(!XLSX_LOADED){ alert('Library Excel belum tersedia. Pastikan terhubung ke internet.'); return; }
+    var ws=XLSX.utils.aoa_to_sheet(tmpl), wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Data_SPK');
+    XLSX.writeFile(wb,'template_spk_otomotif.xlsx');
+    setStatus('▸ Template berhasil didownload','var(--green)');
+}
+function uploadTemplate(event){
+    var file=event.target.files[0]; document.getElementById('fileUpload').value='';
+    if(!file) return;
+    setStatus('▸ Membaca file...','var(--gold)');
+    if(!XLSX_LOADED){ alert('Library Excel tidak tersedia.\nGunakan ✎ Input Manual.'); return; }
+    if(!file.name.match(/\.(xlsx|xls)$/i)){ alert('Upload file .xlsx atau .xls'); setStatus('⚠ Format file salah','var(--red)'); return; }
+    var reader=new FileReader();
+    reader.onload=function(e){
+        try{
+            var data=new Uint8Array(e.target.result);
+            var wb=XLSX.read(data,{type:'array'});
+            if(!wb.SheetNames||wb.SheetNames.length===0){ alert('File tidak memiliki sheet.'); return; }
+            var ws=wb.Sheets[wb.SheetNames[0]];
+            var arr=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+            if(!arr||arr.length<3){ alert('Data terlalu sedikit.'); return; }
+            renderTable(arr);
+            setStatus('▸ File "'+file.name+'" berhasil dimuat','var(--green)');
+        }catch(err){ alert('Gagal membaca file.\n'+err.message); setStatus('⚠ Gagal membaca file','var(--red)'); }
+    };
+    reader.onerror=function(){ alert('Gagal membaca file.'); };
+    reader.readAsArrayBuffer(file);
+}
+function inputManual(){
+    renderTable(tmpl.map(function(r){ return r.slice(); }));
+    setStatus('▸ Data template dimuat. Edit langsung di tabel.','var(--green)');
+}
+
+function renderTable(data){
+    if(!data||data.length===0){ alert('Data kosong.'); return; }
+    data=data.filter(function(r){ return r.some(function(c){ return c!==''&&c!==null&&c!==undefined; }); });
+    if(data.length<3){ alert('Data tidak cukup.'); return; }
+    var hl=data[0].length, html='<div class="tbl-wrap"><table id="spkTable">';
+    data.forEach(function(row,ri){
+        while(row.length<hl) row.push('');
+        html+='<tr>';
+        row.forEach(function(col,ci){
+            if(ci>=hl) return;
+            var v=(col===null||col===undefined)?'':col;
+            if(ri===0){
+                if(ci===0) html+='<th>'+v+'</th>';
+                else html+='<th><div class="th-content"><span contenteditable="true" onblur="validateData()">'+v+'</span><button class="btn-del" onclick="deleteKriteria(this)">✕</button></div></th>';
+            } else if(ri===1){
+                if(ci===0) html+='<td><strong style="color:var(--gold);font-family:Orbitron,monospace;font-size:9px;letter-spacing:1px;">'+v+'</strong></td>';
+                else html+='<td contenteditable="true" onblur="formatCell(this)">'+formatNumber(v)+'</td>';
+            } else if(ri===2){
+                if(ci===0) html+='<td><strong style="color:var(--gold);font-family:Orbitron,monospace;font-size:9px;letter-spacing:1px;">'+v+'</strong></td>';
+                else {
+                    var ic=String(v).toLowerCase().trim()==='cost';
+                    html+='<td><select onchange="validateData()"><option value="benefit"'+((!ic)?' selected':'')+'>benefit</option><option value="cost"'+(ic?' selected':'')+'>cost</option></select></td>';
+                }
+            } else {
+                if(ci===0) html+='<td contenteditable="true" onblur="validateData()" style="color:var(--gold);font-weight:700;">'+v+'</td>';
+                else html+='<td contenteditable="true" onblur="formatCell(this)">'+formatNumber(v)+'</td>';
+            }
+        });
+        if(ri===0) html+='<th>AKSI</th>';
+        else if(ri===1||ri===2) html+='<td style="color:var(--dim);">—</td>';
+        else html+='<td><button class="btn-del" onclick="deleteRow(this)" style="margin:auto;">✕</button></td>';
+        html+='</tr>';
+    });
+    html+='</table></div>';
+    document.getElementById('dataTableContainer').innerHTML=html;
+    document.getElementById('resultContainer').innerHTML='';
+    document.getElementById('dynamicTools').style.display='flex';
+    validateData();
+}
+
+function deleteKriteria(btn){
+    if(!confirm('Hapus kriteria ini?')) return;
+    var th=btn.closest('th'), ci=th.cellIndex, tbl=document.getElementById('spkTable');
+    for(var i=0;i<tbl.rows.length;i++) if(tbl.rows[i].cells.length>ci) tbl.rows[i].deleteCell(ci);
+    validateData();
+}
+function deleteRow(btn){
+    if(!confirm('Hapus alternatif ini?')) return;
+    var r=btn.parentNode.parentNode; r.parentNode.removeChild(r); validateData();
+}
+function tambahKriteria(){
+    var tbl=document.getElementById('spkTable'); if(!tbl) return;
+    for(var i=0;i<tbl.rows.length;i++){
+        var row=tbl.rows[i], ti=row.cells.length-1;
+        if(i===0){ var th=document.createElement('th'); th.innerHTML='<div class="th-content"><span contenteditable="true" onblur="validateData()">Kriteria Baru</span><button class="btn-del" onclick="deleteKriteria(this)">✕</button></div>'; row.insertBefore(th,row.cells[ti]); }
+        else if(i===1){ var t1=document.createElement('td'); t1.contentEditable='true'; t1.innerText='0'; t1.setAttribute('onblur','formatCell(this)'); row.insertBefore(t1,row.cells[ti]); }
+        else if(i===2){ var t2=document.createElement('td'); t2.innerHTML='<select onchange="validateData()"><option value="benefit">benefit</option><option value="cost">cost</option></select>'; row.insertBefore(t2,row.cells[ti]); }
+        else { var t3=document.createElement('td'); t3.contentEditable='true'; t3.innerText='0'; t3.setAttribute('onblur','formatCell(this)'); row.insertBefore(t3,row.cells[ti]); }
+    }
+    validateData();
+}
+function tambahAlternatif(){
+    var tbl=document.getElementById('spkTable'); if(!tbl) return;
+    var rc=tbl.rows.length, cc=tbl.rows[0].cells.length, nr=tbl.insertRow(rc);
+    for(var i=0;i<cc;i++){
+        var cell=nr.insertCell(i);
+        if(i===0){ cell.contentEditable='true'; cell.innerText='Mobil Baru'; cell.style.color='var(--gold)'; cell.style.fontWeight='700'; cell.setAttribute('onblur','validateData()'); }
+        else if(i===cc-1){ cell.innerHTML='<button class="btn-del" onclick="deleteRow(this)" style="margin:auto;">✕</button>'; }
+        else { cell.contentEditable='true'; cell.innerText='0'; cell.setAttribute('onblur','formatCell(this)'); }
+    }
+    validateData();
+}
+function resetData(){
+    if(!confirm('Reset semua data?')) return;
+    document.getElementById('dataTableContainer').innerHTML='<p class="placeholder-text">🚗 &nbsp;Belum ada data kendaraan<br>Klik <b>⬆ Upload Template</b> atau <b>✎ Input Manual</b></p>';
+    document.getElementById('resultContainer').innerHTML='';
+    document.getElementById('dynamicTools').style.display='none';
+    document.getElementById('btnHitung').disabled=true;
+    setStatus('','');
+}
+
+function processSAW(){
+    var btn=document.getElementById('btnHitung'); if(btn.disabled) return; btn.disabled=true;
+    var lu=document.getElementById('loadingBarContainer'), pb=document.getElementById('progressBar');
+    document.getElementById('resultContainer').innerHTML='';
+    lu.style.display='block'; pb.style.transition='none'; pb.style.width='0%';
+    setTimeout(function(){ pb.style.transition='width 1s linear'; pb.style.width='100%'; },30);
+    setTimeout(function(){
+        lu.style.display='none'; pb.style.width='0%';
+        try{ hitungSAW(); } catch(e){ alert('Error: '+e.message); console.error(e); }
+        btn.disabled=false;
+    },1100);
+}
+
+function hitungSAW(){
+    var tbl=document.getElementById('spkTable'), rows=tbl.rows;
+    var kr=[],bbt=[],tipe=[],alt=[],nilai=[];
+
+    for(var i=1;i<rows[0].cells.length-1;i++){
+        var sp=rows[0].cells[i].querySelector('span[contenteditable="true"]');
+        kr.push(sp?sp.innerText.trim():rows[0].cells[i].innerText.trim());
+    }
+    for(var j=1;j<rows[1].cells.length-1;j++){
+        var bv=unformatNumber(rows[1].cells[j].innerText.trim());
+        bbt.push(isNaN(bv)?0:bv);
+        var sl=rows[2].cells[j].querySelector('select');
+        tipe.push(sl?sl.value:'benefit');
+    }
+    for(var r=3;r<rows.length;r++){
+        alt.push(rows[r].cells[0].innerText.trim());
+        var rd=[];
+        for(var c=1;c<rows[r].cells.length-1;c++){
+            var nv=unformatNumber(rows[r].cells[c].innerText.trim());
+            rd.push(isNaN(nv)?0:nv);
+        }
+        nilai.push(rd);
+    }
+
+    var h='<h2>Hasil Perhitungan SAW</h2>';
+    h+='<div class="step-card"><h3>▸ Langkah 1 & 2 — Data Kendaraan, Kriteria, Bobot, Tipe</h3><p>Data berhasil diekstrak dari tabel di atas.</p></div>';
+
+    var mmv=[];
+    for(var c2=0;c2<kr.length;c2++){
+        var cv=nilai.map(function(row){ return row[c2]; });
+        mmv.push(tipe[c2]==='benefit'?Math.max.apply(null,cv):Math.min.apply(null,cv));
+    }
+
+    h+='<div class="step-card"><h3>▸ Langkah 3 — Nilai Max / Min Berdasarkan Tipe</h3><div class="tbl-wrap"><table><tr><th>KRITERIA</th><th>TIPE</th><th>NILAI</th></tr>';
+    for(var c3=0;c3<kr.length;c3++){
+        var jns=tipe[c3]==='benefit'?'MAX':'MIN';
+        var tc=tipe[c3]==='benefit'?'var(--green)':'#ff6b6b';
+        h+='<tr><td>'+kr[c3]+'</td><td style="color:'+tc+';font-weight:700;">'+tipe[c3].toUpperCase()+'</td><td><strong style="color:var(--gold);">'+jns+' = '+formatNumber(mmv[c3])+'</strong></td></tr>';
+    }
+    h+='</table></div></div>';
+
+    var norm=[];
+    h+='<div class="step-card"><h3>▸ Langkah 4 — Matriks Normalisasi</h3><div class="tbl-wrap"><table><tr><th>KENDARAAN</th>';
+    kr.forEach(function(k){ h+='<th>'+k+'</th>'; });
+    h+='</tr>';
+    for(var r2=0;r2<alt.length;r2++){
+        var nr2=[];
+        h+='<tr><td style="color:var(--gold);font-weight:700;">'+alt[r2]+'</td>';
+        for(var c4=0;c4<kr.length;c4++){
+            var nv2=0, mm=mmv[c4], av=nilai[r2][c4];
+            if(tipe[c4]==='benefit') nv2=(mm===0)?0:av/mm;
+            else nv2=(av===0)?0:mm/av;
+            nv2=parseFloat(nv2.toFixed(3)); nr2.push(nv2);
+            h+='<td>'+nv2+'</td>';
+        }
+        norm.push(nr2); h+='</tr>';
+    }
+    h+='</table></div></div>';
+
+    var ska=[];
+    h+='<div class="step-card"><h3>▸ Langkah 5 — Nilai V (Bobot × Normalisasi)</h3><div class="tbl-wrap"><table><tr><th>KENDARAAN</th><th>PERHITUNGAN</th><th>SKOR</th></tr>';
+    for(var r3=0;r3<alt.length;r3++){
+        var tot=0, ps=[];
+        for(var c5=0;c5<kr.length;c5++){ var v=norm[r3][c5]*bbt[c5]; tot+=v; ps.push(norm[r3][c5]+'×'+bbt[c5]); }
+        tot=parseFloat(tot.toFixed(3));
+        ska.push({nama:alt[r3],skor:tot});
+        h+='<tr><td style="color:var(--gold);font-weight:700;">'+alt[r3]+'</td><td style="font-size:11px;color:var(--mid);">'+ps.join(' + ')+'</td><td><strong>'+tot+'</strong></td></tr>';
+    }
+    h+='</table></div></div>';
+
+    ska.sort(function(a,b){ return b.skor-a.skor; });
+    var medals=['🥇','🥈','🥉'];
+    h+='<div class="step-card" style="border-left-color:var(--gold);"><h3 style="color:var(--red);">▸ Langkah 6 — Perangkingan Akhir</h3><div class="tbl-wrap"><table><tr><th>PERINGKAT</th><th>KENDARAAN</th><th>TOTAL SKOR</th></tr>';
+    ska.forEach(function(item,idx){
+        var cls=idx===0?' class="rank-gold"':'';
+        var gc=idx===0?'var(--green)':'var(--bright)';
+        var med=medals[idx]||(idx+1);
+        h+='<tr'+cls+'><td style="font-size:18px;">'+med+'</td><td style="color:'+gc+';font-weight:700;font-family:Rajdhani,sans-serif;font-size:15px;">'+item.nama+'</td><td><strong style="color:'+gc+';font-size:16px;">'+item.skor+'</strong></td></tr>';
+    });
+    h+='</table></div></div>';
+
+    document.getElementById('resultContainer').innerHTML=h;
+    document.getElementById('resultContainer').scrollIntoView({behavior:'smooth'});
+    setStatus('▸ SELESAI · Peringkat 1: '+ska[0].nama+' (skor: '+ska[0].skor+')','var(--green)');
+}
+</script>
+</body>
+    <script src="data.js"></script>
+    <script src="excel.js"></script>
+    <script src="saw.js"></script>
+    <script src="script.js"></script>
+    <script src="table.js"></script>
+    <script src="utils.js"></script>
+</html>
